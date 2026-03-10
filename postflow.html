@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POSTFLOW — AI SMM Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07070F;--bg2:#0D0D1A;--bg3:#12121E;--bg4:#181828;--border:#1A1A2E;--border2:#252538;--text:#EEEEF5;--text2:#7777AA;--text3:#404060;--accent:#7C3AED;--accent2:#EC4899;--green:#00D084;--yellow:#F7C948;--red:#EF4444;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;top:-300px;left:-200px;width:700px;height:700px;background:radial-gradient(circle,rgba(124,58,237,.06) 0%,transparent 70%);pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;bottom:-200px;right:-100px;width:500px;height:500px;background:radial-gradient(circle,rgba(236,72,153,.04) 0%,transparent 70%);pointer-events:none;z-index:0;}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:100;background:rgba(7,7,15,.94);backdrop-filter:blur(24px);border-bottom:1px solid var(--border2);padding:13px 26px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.logo{display:flex;align-items:center;gap:11px;}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 0 18px rgba(124,58,237,.3);}
+.logo-name{font-weight:800;font-size:16px;letter-spacing:-.5px;}
+.logo-ver{font-family:'JetBrains Mono';font-size:9px;color:var(--accent);letter-spacing:2px;margin-top:1px;}
+nav{display:flex;gap:3px;flex-wrap:nowrap;}
+.nb{padding:7px 14px;border-radius:8px;border:none;background:var(--bg3);color:var(--text2);font-family:'Syne';font-weight:600;font-size:12px;cursor:pointer;transition:all .2s;position:relative;white-space:nowrap;}
+.nb:hover{background:var(--bg4);color:var(--text);}
+.nb.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 3px 12px rgba(124,58,237,.3);}
+.bdg{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;border-radius:50%;width:15px;height:15px;font-size:8px;display:flex;align-items:center;justify-content:center;font-weight:800;}
+.spill{display:flex;align-items:center;gap:6px;padding:4px 11px;background:rgba(0,208,132,.08);border:1px solid rgba(0,208,132,.18);border-radius:20px;font-size:11px;color:var(--green);font-weight:600;}
+.pd{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pg 2s infinite;}
+@keyframes pg{0%,100%{box-shadow:0 0 0 0 rgba(0,208,132,.5);}50%{box-shadow:0 0 0 4px rgba(0,208,132,0);}}
+.av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;cursor:pointer;}
+
+/* LAYOUT */
+main{padding:22px 26px;max-width:1280px;margin:0 auto;position:relative;z-index:1;}
+.tab{display:none;}.tab.active{display:block;animation:fu .2s ease;}
+@keyframes fu{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ELEMENTS */
+.page-title{font-weight:800;font-size:21px;letter-spacing:-.4px;}
+.page-sub{color:var(--text2);font-size:13px;margin-top:4px;}
+.sec-title{font-weight:700;font-size:14px;margin-bottom:11px;}
+.card{background:var(--bg2);border:1px solid var(--border2);border-radius:13px;padding:18px;}
+.csm{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;}
+.btn{padding:8px 17px;border-radius:8px;border:none;font-family:'Syne';font-weight:700;font-size:13px;cursor:pointer;transition:all .2s;}
+.btn-p{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 3px 12px rgba(124,58,237,.25);}
+.btn-p:hover{opacity:.9;transform:translateY(-1px);}
+.btn-p:disabled{opacity:.4;transform:none;cursor:not-allowed;}
+.btn-g{background:var(--bg4);border:1px solid var(--border2);color:var(--text2);}
+.btn-g:hover{color:var(--text);border-color:var(--accent);}
+.btn-d{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--red);}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:7px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:15px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+
+/* PLATFORM CARD */
+.pc{background:var(--bg3);border:1.5px solid var(--border2);border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;}
+.pc:hover{transform:translateY(-2px);border-color:var(--border2);}
+.pc.on{border-color:var(--green);}
+.pc.on:hover{border-color:var(--green);}
+.plogo{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin:0 auto 8px;}
+.pcname{font-weight:700;font-size:11px;margin-bottom:2px;}
+.pcsub{font-size:9px;color:var(--text3);font-family:'JetBrains Mono';}
+.sdot{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--border2);transition:all .3s;}
+.pc.on .sdot{background:var(--green);box-shadow:0 0 5px rgba(0,208,132,.5);animation:pg 2s infinite;}
+.phov{position:absolute;inset:0;background:rgba(7,7,15,.86);display:flex;align-items:center;justify-content:center;border-radius:12px;opacity:0;transition:opacity .2s;}
+.pc:not(.on):hover .phov{opacity:1;}
+
+/* MODAL */
+.mdbg{position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(12px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s;}
+.mdbg.open{opacity:1;pointer-events:all;}
+.mdbox{background:var(--bg2);border:1px solid var(--border2);border-radius:18px;padding:24px;width:460px;max-width:94vw;transform:translateY(16px) scale(.97);transition:all .22s;position:relative;max-height:88vh;overflow-y:auto;}
+.mdbg.open .mdbox{transform:translateY(0) scale(1);}
+.mdx{position:absolute;top:13px;right:13px;background:var(--bg3);border:none;width:28px;height:28px;border-radius:7px;color:var(--text2);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.mdx:hover{background:var(--border2);color:var(--text);}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'Syne';font-size:13px;outline:none;transition:border-color .2s;}
+input:focus,textarea:focus{border-color:var(--accent);}
+textarea{min-height:70px;resize:vertical;}
+label{display:block;font-size:10px;color:var(--text2);font-weight:700;margin-bottom:5px;font-family:'JetBrains Mono';letter-spacing:.5px;}
+.fld{margin-bottom:12px;}
+
+/* INSTRUCTION BOX */
+.instr{background:rgba(124,58,237,.06);border:1px solid rgba(124,58,237,.2);border-radius:10px;padding:14px;margin-bottom:14px;}
+.instr-title{font-size:11px;font-weight:700;color:var(--accent);font-family:'JetBrains Mono';letter-spacing:.5px;margin-bottom:8px;}
+.instr ol{padding-left:16px;display:flex;flex-direction:column;gap:6px;}
+.instr li{font-size:12px;color:var(--text2);line-height:1.5;}
+.instr a{color:var(--accent);text-decoration:none;}
+.instr a:hover{text-decoration:underline;}
+.instr code{font-family:'JetBrains Mono';font-size:11px;background:var(--bg4);padding:1px 5px;border-radius:4px;color:var(--yellow);}
+
+/* CONNECTED STATE */
+.conn-box{background:rgba(0,208,132,.06);border:1px solid rgba(0,208,132,.22);border-radius:10px;padding:14px;margin-bottom:14px;}
+.conn-label{font-size:11px;font-weight:700;color:var(--green);font-family:'JetBrains Mono';letter-spacing:.5px;margin-bottom:6px;}
+.conn-data-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(0,208,132,.1);}
+.conn-data-row:last-child{border-bottom:none;}
+.conn-key{font-size:11px;color:var(--text2);}
+.conn-val{font-size:12px;font-weight:700;color:var(--text);font-family:'JetBrains Mono';}
+
+/* NO DATA STATE */
+.nodata{background:rgba(247,201,72,.05);border:1px solid rgba(247,201,72,.2);border-radius:10px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:flex-start;gap:10px;}
+.nodata-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.nodata-txt{font-size:12px;color:var(--text2);line-height:1.5;}
+
+/* STATUS BADGE */
+.sbadge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;}
+.sbadge.on{background:rgba(0,208,132,.1);color:var(--green);border:1px solid rgba(0,208,132,.25);}
+.sbadge.off{background:var(--bg4);color:var(--text3);border:1px solid var(--border);}
+.sbadge.err{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.25);}
+
+/* POSTS */
+.postcard{background:var(--bg3);border:1px solid var(--border2);border-radius:12px;overflow:hidden;transition:all .22s;cursor:pointer;}
+.postcard:hover{border-color:var(--accent);transform:translateY(-2px);}
+.pvis{height:140px;display:flex;align-items:center;justify-content:center;font-size:48px;position:relative;}
+.pover{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 50%,rgba(0,0,0,.65));}
+.aigb{position:absolute;top:7px;left:7px;font-size:9px;background:rgba(124,58,237,.9);color:#fff;padding:2px 6px;border-radius:4px;font-weight:700;font-family:'JetBrains Mono';}
+.pcont{padding:11px;}
+.pdaybdg{font-family:'JetBrains Mono';font-size:9px;color:var(--accent);margin-bottom:4px;}
+.ptxt{font-size:11px;color:var(--text2);line-height:1.5;margin-bottom:8px;}
+.pmr{display:flex;justify-content:space-between;align-items:center;}
+.ppls{display:flex;gap:3px;}
+.pdots{width:16px;height:16px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;font-family:'JetBrains Mono';}
+.schip{font-size:9px;padding:2px 7px;border-radius:20px;font-weight:700;}
+
+/* STATS */
+.sbig{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:16px;transition:border-color .2s;}
+.sbig:hover{border-color:var(--accent);}
+.sbv{font-size:26px;font-weight:800;line-height:1;}
+.sbl{font-weight:700;font-size:12px;margin-top:4px;}
+.sbs{font-size:11px;color:var(--text3);margin-top:2px;}
+.trd{font-size:11px;font-weight:700;margin-top:2px;}
+.trd.up{color:var(--green);}.trd.dn{color:var(--red);}
+
+/* COMMENTS */
+.crow{display:flex;gap:10px;padding:12px;background:var(--bg3);border:1px solid var(--border2);border-radius:11px;margin-bottom:7px;cursor:pointer;transition:all .2s;}
+.crow:hover{border-color:var(--accent);}
+.crow.urg{border-color:rgba(239,68,68,.25);}
+.crow.sel{border-color:var(--accent);background:rgba(124,58,237,.05);}
+
+/* CHART */
+.cbar{display:flex;align-items:flex-end;gap:3px;height:70px;}
+.cb{flex:1;border-radius:3px 3px 0 0;cursor:pointer;position:relative;}
+.cb:hover::after{content:attr(data-v);position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--text);font-family:'JetBrains Mono';white-space:nowrap;}
+
+/* WIZARD */
+.wsteps{display:flex;margin-bottom:26px;position:relative;}
+.wsteps::before{content:'';position:absolute;top:14px;left:14px;right:14px;height:1px;background:var(--border2);z-index:0;}
+.ws{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;position:relative;z-index:1;}
+.wsc{width:28px;height:28px;border-radius:50%;background:var(--bg3);border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--text3);transition:all .3s;}
+.ws.done .wsc{background:var(--green);border-color:var(--green);color:#fff;}
+.ws.act .wsc{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 12px rgba(124,58,237,.4);}
+.wsl{font-size:10px;color:var(--text3);font-weight:600;text-align:center;transition:color .3s;}
+.ws.act .wsl{color:var(--text);}.ws.done .wsl{color:var(--green);}
+
+/* GEN STEPS */
+.gstep{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg3);border:1px solid var(--border2);border-radius:11px;margin-bottom:8px;transition:all .3s;}
+.gstep.act{border-color:var(--accent);background:rgba(124,58,237,.05);}
+.gstep.done{border-color:rgba(0,208,132,.25);background:rgba(0,208,132,.03);}
+.gico{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:var(--bg4);}
+.pbar{height:3px;background:var(--border2);border-radius:2px;overflow:hidden;margin-top:6px;}
+.pfill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width .4s ease;}
+
+/* PLAN CARD */
+.plancard{background:var(--bg3);border:2px solid var(--border2);border-radius:13px;padding:16px;cursor:pointer;transition:all .22s;position:relative;}
+.plancard:hover{border-color:var(--accent);transform:translateY(-2px);}
+.plancard.sel{border-color:var(--accent);background:rgba(124,58,237,.05);}
+.pck{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;background:var(--accent);display:none;align-items:center;justify-content:center;font-size:9px;color:#fff;}
+.plancard.sel .pck{display:flex;}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:10px 17px;border-radius:11px;font-weight:700;font-size:12px;z-index:999;box-shadow:0 7px 20px rgba(124,58,237,.35);transform:translateY(70px);opacity:0;transition:all .28s;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* EMPTY STATE */
+.empty{background:var(--bg3);border:1px dashed var(--border2);border-radius:12px;padding:36px;text-align:center;color:var(--text3);}
+.empty-icon{font-size:36px;margin-bottom:10px;opacity:.5;}
+
+@keyframes spin{to{transform:rotate(360deg);}}
+.sp{display:inline-block;width:11px;height:11px;border:2px solid rgba(255,255,255,.25);border-top-color:rgba(255,255,255,.9);border-radius:50%;animation:spin .65s linear infinite;vertical-align:middle;margin-right:5px;}
+
+@media(max-width:800px){
+  header{padding:10px 13px;flex-wrap:wrap;gap:8px;}
+  main{padding:13px;}
+  .g2,.g3,.g4,.g5{grid-template-columns:1fr 1fr;}
+  nav{overflow-x:auto;padding-bottom:2px;}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div><div class="logo-name">POSTFLOW</div><div class="logo-ver">AI SMM PLATFORM v3.1</div></div>
+  </div>
+  <nav>
+    <button class="nb active" onclick="goTab('setup',this)">🔌 Підключення</button>
+    <button class="nb" onclick="goTab('wizard',this)">🤖 AI Планування</button>
+    <button class="nb" onclick="goTab('calendar',this)">📅 Контент-план</button>
+    <button class="nb" onclick="goTab('comments',this)">💬 Коментарі<span class="bdg" id="bdg">0</span></button>
+    <button class="nb" onclick="goTab('analytics',this)">📊 Аналітика</button>
+  </nav>
+  <div style="display:flex;align-items:center;gap:9px;">
+    <div class="spill"><div class="pd"></div>POSTFLOW</div>
+    <div class="av">У</div>
+  </div>
+</header>
+
+<main>
+
+<!-- ═══ SETUP ═══ -->
+<div class="tab active" id="tab-setup">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;">
+    <div>
+      <div class="page-title">🔌 Підключення</div>
+      <div class="page-sub">Підключіть соцмережі та AI — система автоматично тягне реальні дані</div>
+    </div>
+    <button class="btn btn-p btn-sm" onclick="goTab('wizard',document.querySelectorAll('.nb')[1])">Перейти до AI планування →</button>
+  </div>
+
+  <!-- Social Networks -->
+  <div class="card" style="margin-bottom:13px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+      <div>
+        <div class="sec-title" style="margin-bottom:1px;">📱 Соціальні мережі</div>
+        <div style="font-size:11px;color:var(--text3);">Натисніть — отримаєте інструкцію як підключити через API</div>
+      </div>
+      <div id="sc-cnt" style="font-family:'JetBrains Mono';font-size:11px;padding:3px 10px;border-radius:20px;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);">0 / 10 підключено</div>
+    </div>
+    <div class="g5" id="sgrid"></div>
+  </div>
+
+  <!-- AI APIs -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+      <div>
+        <div class="sec-title" style="margin-bottom:1px;">🤖 AI-асистенти</div>
+        <div style="font-size:11px;color:var(--text3);">Тексти, зображення, відео — підключіть API</div>
+      </div>
+      <div id="ai-cnt" style="font-family:'JetBrains Mono';font-size:11px;padding:3px 10px;border-radius:20px;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);">0 / 6 підключено</div>
+    </div>
+    <div class="g3" id="aigrid"></div>
+  </div>
+</div>
+
+<!-- ═══ WIZARD ═══ -->
+<div class="tab" id="tab-wizard">
+  <div class="wsteps" id="wsteps">
+    <div class="ws act" id="ws1"><div class="wsc">1</div><div class="wsl">Бриф</div></div>
+    <div class="ws" id="ws2"><div class="wsc">2</div><div class="wsl">AI плани</div></div>
+    <div class="ws" id="ws3"><div class="wsc">3</div><div class="wsl">Вибір</div></div>
+    <div class="ws" id="ws4"><div class="wsc">4</div><div class="wsl">Генерація</div></div>
+    <div class="ws" id="ws5"><div class="wsc">5</div><div class="wsl">Готово!</div></div>
+  </div>
+
+  <div id="s1">
+    <div style="margin-bottom:18px;"><div class="page-title">✍️ Опишіть бізнес</div><div class="page-sub">AI проаналізує і запропонує кілька стратегій</div></div>
+    <div class="g2" style="gap:16px;">
+      <div class="card">
+        <div class="fld"><label>ПРО БІЗНЕС / ПРОЄКТ</label><textarea id="bb" placeholder="Наприклад: онлайн-школа англійської для дорослих..." style="min-height:100px;"></textarea></div>
+        <div class="fld"><label>ЦІЛЬ НА 30 ДНІВ</label><input id="bg" placeholder="Збільшити охоплення, залучити клієнтів..."></div>
+        <div class="fld"><label>ЦІЛЬОВА АУДИТОРІЯ</label><input id="ba" placeholder="Вік, інтереси, болі..."></div>
+        <div class="fld"><label>ТОН</label>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;" id="tones">
+            <button class="btn btn-sm" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;" onclick="selT(this)">😊 Дружній</button>
+            <button class="btn btn-sm btn-g" onclick="selT(this)">🎓 Експертний</button>
+            <button class="btn btn-sm btn-g" onclick="selT(this)">🔥 Провокаційний</button>
+            <button class="btn btn-sm btn-g" onclick="selT(this)">🪐 Мінімалістичний</button>
+            <button class="btn btn-sm btn-g" onclick="selT(this)">😂 Гумористичний</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-title">📱 Для яких платформ?</div>
+        <div id="bplats" style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;"></div>
+        <div class="sec-title">🤖 Які AI генерують?</div>
+        <div id="bmodels" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+      <button class="btn btn-p" onclick="runPlans()" style="padding:11px 28px;font-size:14px;" id="runbtn">✨ Згенерувати плани →</button>
+    </div>
+  </div>
+
+  <div id="s2" style="display:none;">
+    <div style="margin-bottom:18px;"><div class="page-title">⚡ AI генерує стратегії</div><div class="page-sub" id="sprog">...</div></div>
+    <div id="gensteps"></div>
+  </div>
+
+  <div id="s3" style="display:none;">
+    <div style="margin-bottom:18px;"><div class="page-title">🎯 Оберіть стратегію</div><div class="page-sub">Кожен AI запропонував свій підхід</div></div>
+    <div class="g3" id="planopts"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+      <button class="btn btn-p" onclick="runMedia()" id="confbtn" disabled style="padding:11px 28px;font-size:14px;">🎨 Генерувати медіа →</button>
+    </div>
+  </div>
+
+  <div id="s4" style="display:none;">
+    <div style="margin-bottom:18px;"><div class="page-title">🎨 Генерація медіа</div><div class="page-sub">Тексти, зображення, відео для 30 постів</div></div>
+    <div id="medsteps"></div>
+    <div class="g3" id="medprev" style="margin-top:16px;"></div>
+  </div>
+
+  <div id="s5" style="display:none;text-align:center;padding:36px 0;">
+    <div style="font-size:58px;margin-bottom:13px;">🚀</div>
+    <div class="page-title" style="font-size:24px;margin-bottom:6px;">Контент-план активовано!</div>
+    <div class="page-sub" style="font-size:14px;margin-bottom:24px;">30 постів заплановано. AI публікує автоматично.</div>
+    <div class="g4" style="max-width:520px;margin:0 auto 22px;">
+      <div class="csm" style="text-align:center;"><div style="font-size:20px;font-weight:800;color:var(--accent)">30</div><div style="font-size:10px;color:var(--text3)">постів</div></div>
+      <div class="csm" style="text-align:center;"><div style="font-size:20px;font-weight:800;color:var(--green)" id="s5plcnt">—</div><div style="font-size:10px;color:var(--text3)">платформ</div></div>
+      <div class="csm" style="text-align:center;"><div style="font-size:20px;font-weight:800;color:var(--yellow)">AI</div><div style="font-size:10px;color:var(--text3)">медіа</div></div>
+      <div class="csm" style="text-align:center;"><div style="font-size:20px;font-weight:800;color:var(--accent2)">24/7</div><div style="font-size:10px;color:var(--text3)">авто-пост</div></div>
+    </div>
+    <button class="btn btn-p" onclick="goTab('calendar',document.querySelectorAll('.nb')[2])">Переглянути план →</button>
+  </div>
+</div>
+
+<!-- ═══ CALENDAR ═══ -->
+<div class="tab" id="tab-calendar">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;">
+    <div><div class="page-title">📅 Контент-план</div><div class="page-sub">AI автоматично публікує у найкращий час</div></div>
+    <button class="btn btn-p btn-sm" onclick="goTab('wizard',document.querySelectorAll('.nb')[1])">+ Новий план</button>
+  </div>
+  <div id="cal-body"></div>
+</div>
+
+<!-- ═══ COMMENTS ═══ -->
+<div class="tab" id="tab-comments">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;">
+    <div><div class="page-title">💬 Коментарі</div><div class="page-sub">Всі платформи · AI відповіді</div></div>
+  </div>
+  <div id="comments-body"></div>
+</div>
+
+<!-- ═══ ANALYTICS ═══ -->
+<div class="tab" id="tab-analytics">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;">
+    <div><div class="page-title">📊 Аналітика</div><div class="page-sub">Реальні дані з підключених платформ</div></div>
+  </div>
+  <div id="analytics-body"></div>
+</div>
+
+</main>
+
+<!-- MODALS -->
+<div class="mdbg" id="mds" onclick="if(event.target===this)cl('mds')"><div class="mdbox"><button class="mdx" onclick="cl('mds')">✕</button><div id="mds-c"></div></div></div>
+<div class="mdbg" id="mda" onclick="if(event.target===this)cl('mda')"><div class="mdbox"><button class="mdx" onclick="cl('mda')">✕</button><div id="mda-c"></div></div></div>
+<div class="mdbg" id="mdp" onclick="if(event.target===this)cl('mdp')"><div class="mdbox" style="width:500px;"><button class="mdx" onclick="cl('mdp')">✕</button><div id="mdp-c"></div></div></div>
+<div class="toast" id="tst"></div>
+
+<script>
+// ═══════════════════════════════════════
+// STORAGE — зберігаємо в localStorage
+// ═══════════════════════════════════════
+const LS = {
+  get(k){ try{ return JSON.parse(localStorage.getItem('pf_'+k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem('pf_'+k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem('pf_'+k); }catch(e){} }
+};
+
+// ═══════════════════════════════════════
+// SOCIAL NETWORKS CONFIG
+// Реальні інструкції для кожної мережі
+// ═══════════════════════════════════════
+const SN = [
+  {
+    id:'IG', n:'Instagram', e:'📸', c:'#E1306C',
+    t:'Фото / Reels / Stories',
+    fields:[
+      {k:'access_token', l:'ACCESS TOKEN', ph:'EAABsbCS...', pw:true},
+      {k:'page_id',       l:'INSTAGRAM BUSINESS ACCOUNT ID', ph:'17841400...', pw:false},
+    ],
+    instr:{
+      title:'Як отримати Instagram API',
+      steps:[
+        'Відкрийте <a href="https://developers.facebook.com" target="_blank">developers.facebook.com</a> та увійдіть',
+        'Створіть додаток: <code>My Apps → Create App → Business</code>',
+        'Додайте продукт <code>Instagram Graph API</code>',
+        'В розділі <code>Tools → Graph API Explorer</code> виберіть ваш додаток і сторінку',
+        'Запросіть дозволи: <code>instagram_basic, pages_show_list, instagram_manage_comments</code>',
+        'Скопіюйте <code>Access Token</code> і <code>Instagram Business Account ID</code>',
+      ]
+    }
+  },
+  {
+    id:'FB', n:'Facebook', e:'👥', c:'#1877F2',
+    t:'Сторінки / Відео / Рекламні пости',
+    fields:[
+      {k:'access_token', l:'PAGE ACCESS TOKEN', ph:'EAABsbCS...', pw:true},
+      {k:'page_id',       l:'PAGE ID', ph:'123456789012345', pw:false},
+    ],
+    instr:{
+      title:'Як отримати Facebook Page API',
+      steps:[
+        'Відкрийте <a href="https://developers.facebook.com" target="_blank">developers.facebook.com</a>',
+        'Створіть додаток типу <code>Business</code>',
+        'Додайте продукт <code>Facebook Login</code> та <code>Pages API</code>',
+        'У <code>Graph API Explorer</code> виберіть свою сторінку',
+        'Запросіть: <code>pages_manage_posts, pages_read_engagement</code>',
+        'Скопіюйте <code>Page Access Token</code> і <code>Page ID</code> зі сторінки',
+      ]
+    }
+  },
+  {
+    id:'TG', n:'Telegram', e:'✈️', c:'#0088CC',
+    t:'Канал / Боти / Групи',
+    fields:[
+      {k:'bot_token',   l:'BOT TOKEN', ph:'7123456789:AAF...', pw:true},
+      {k:'channel_id',  l:'CHANNEL ID або @username', ph:'@mychannel або -1001234...', pw:false},
+    ],
+    instr:{
+      title:'Як створити Telegram Bot',
+      steps:[
+        'Відкрийте Telegram і знайдіть <code>@BotFather</code>',
+        'Надішліть <code>/newbot</code> і вкажіть ім\'я бота',
+        'Скопіюйте отриманий <code>Bot Token</code> (вигляд: <code>123456:ABC-DEF...</code>)',
+        'Додайте бота як <b>адміністратора</b> у ваш канал',
+        'Channel ID: для публічних — <code>@username</code>, для приватних — число з мінусом',
+        'Перевірте: надішліть тестове повідомлення через API',
+      ]
+    }
+  },
+  {
+    id:'LI', n:'LinkedIn', e:'💼', c:'#0A66C2',
+    t:'Профіль / Компанія / B2B',
+    fields:[
+      {k:'access_token',  l:'ACCESS TOKEN', ph:'AQX...', pw:true},
+      {k:'org_id',        l:'ORGANIZATION URN', ph:'urn:li:organization:12345678', pw:false},
+    ],
+    instr:{
+      title:'Як отримати LinkedIn API',
+      steps:[
+        'Відкрийте <a href="https://www.linkedin.com/developers" target="_blank">linkedin.com/developers</a>',
+        'Створіть додаток — прив\'яжіть до своєї компанії-сторінки',
+        'У <code>Products</code> підключіть <code>Share on LinkedIn</code> та <code>Marketing Developer Platform</code>',
+        'В <code>Auth</code> скопіюйте <code>Client ID</code> і <code>Client Secret</code>',
+        'Пройдіть OAuth і отримайте <code>Access Token</code> з правами <code>w_member_social</code>',
+        'Organization ID: відкрийте сторінку компанії → в URL число після <code>/company/</code>',
+      ]
+    }
+  },
+  {
+    id:'TT', n:'TikTok', e:'🎵', c:'#FF0050',
+    t:'Короткі відео / Reels',
+    fields:[
+      {k:'access_token', l:'ACCESS TOKEN', ph:'act.examp...', pw:true},
+      {k:'open_id',      l:'OPEN ID', ph:'_00user...', pw:false},
+    ],
+    instr:{
+      title:'Як отримати TikTok API',
+      steps:[
+        'Зареєструйтесь на <a href="https://developers.tiktok.com" target="_blank">developers.tiktok.com</a>',
+        'Створіть додаток і подайте заявку на <code>Content Posting API</code>',
+        'Після схвалення додайте <code>Redirect URI</code> у налаштуваннях',
+        'Пройдіть OAuth авторизацію для облікового запису',
+        'Отримайте <code>Access Token</code> та <code>Open ID</code> користувача',
+        '⚠️ TikTok API потребує верифікації додатку (1-3 тижні)',
+      ]
+    }
+  },
+  {
+    id:'TW', n:'X / Twitter', e:'🐦', c:'#1DA1F2',
+    t:'Твіти / Треди / Медіа',
+    fields:[
+      {k:'api_key',           l:'API KEY', ph:'xvz1evFS...', pw:true},
+      {k:'api_secret',        l:'API SECRET', ph:'L8qq9PZyRg...', pw:true},
+      {k:'access_token',      l:'ACCESS TOKEN', ph:'794504...-sea...', pw:true},
+      {k:'access_secret',     l:'ACCESS TOKEN SECRET', ph:'PnpF...', pw:true},
+    ],
+    instr:{
+      title:'Як отримати X (Twitter) API',
+      steps:[
+        'Відкрийте <a href="https://developer.twitter.com" target="_blank">developer.twitter.com</a> і увійдіть',
+        'Подайте заявку на Developer Account — опишіть мету використання',
+        'Після схвалення: <code>Projects & Apps → New Project → New App</code>',
+        'У <code>Keys and Tokens</code> скопіюйте всі 4 ключі',
+        'В <code>App Settings → User authentication settings</code> увімкніть <code>Read and Write</code>',
+        '⚠️ Безкоштовний план: 1500 твітів/місяць. Basic plan: $100/місяць',
+      ]
+    }
+  },
+  {
+    id:'YT', n:'YouTube', e:'▶️', c:'#FF0000',
+    t:'Відео / Shorts / Прямі ефіри',
+    fields:[
+      {k:'api_key',      l:'API KEY', ph:'AIzaSy...', pw:true},
+      {k:'channel_id',   l:'CHANNEL ID', ph:'UCxxxxxx...', pw:false},
+    ],
+    instr:{
+      title:'Як отримати YouTube Data API',
+      steps:[
+        'Відкрийте <a href="https://console.cloud.google.com" target="_blank">console.cloud.google.com</a>',
+        'Створіть проєкт і увімкніть <code>YouTube Data API v3</code>',
+        'Перейдіть в <code>Credentials → Create Credentials → API Key</code>',
+        'Для завантаження відео потрібен OAuth: <code>Credentials → OAuth 2.0 Client ID</code>',
+        'Channel ID: відкрийте <a href="https://studio.youtube.com" target="_blank">studio.youtube.com</a> → <code>Налаштування → Канал → Розширені</code>',
+        'Безкоштовна квота: 10 000 одиниць/день',
+      ]
+    }
+  },
+  {
+    id:'PI', n:'Pinterest', e:'📌', c:'#E60023',
+    t:'Піни / Дошки / Ідеї',
+    fields:[
+      {k:'access_token', l:'ACCESS TOKEN', ph:'pina_...', pw:true},
+      {k:'board_id',     l:'BOARD ID', ph:'123456789012345678', pw:false},
+    ],
+    instr:{
+      title:'Як отримати Pinterest API',
+      steps:[
+        'Відкрийте <a href="https://developers.pinterest.com" target="_blank">developers.pinterest.com</a>',
+        'Створіть додаток і дочекайтесь схвалення (1-5 днів)',
+        'Підключіть <code>Pinterest API v5</code> у своєму додатку',
+        'Пройдіть OAuth і запросіть scope: <code>boards:read, pins:write</code>',
+        'Board ID: відкрийте дошку, в URL: <code>pinterest.com/user/board-name/</code>, ID у відповіді API',
+        'Квота: до 200 пінів/день на безкоштовному плані',
+      ]
+    }
+  },
+  {
+    id:'SC', n:'Snapchat', e:'👻', c:'#FFFC00',
+    t:'Stories / Spotlight / Рекламні',
+    fields:[
+      {k:'access_token',  l:'ACCESS TOKEN', ph:'...', pw:true},
+      {k:'ad_account_id', l:'AD ACCOUNT ID', ph:'...', pw:false},
+    ],
+    instr:{
+      title:'Як отримати Snapchat API',
+      steps:[
+        'Snapchat не має публічного API для органічних публікацій',
+        'Для Stories використовується <a href="https://businesshelp.snapchat.com" target="_blank">Snapchat Business Manager</a>',
+        'Рекламний API: <a href="https://businesshelp.snapchat.com/s/article/marketing-api" target="_blank">Snapchat Marketing API</a>',
+        'Зверніться до <code>business.snapchat.com</code> і подайте заявку на API доступ',
+        'Отримайте <code>OAuth Token</code> для вашого Business Account',
+        '⚠️ Доступ обмежений — потрібна верифікація бізнесу',
+      ]
+    }
+  },
+  {
+    id:'RD', n:'Reddit', e:'🤖', c:'#FF4500',
+    t:'Пости / Сабредіти / AMA',
+    fields:[
+      {k:'client_id',     l:'CLIENT ID', ph:'abc123...', pw:false},
+      {k:'client_secret', l:'CLIENT SECRET', ph:'xyz987...', pw:true},
+      {k:'username',      l:'REDDIT USERNAME', ph:'u/myaccount', pw:false},
+      {k:'password',      l:'REDDIT PASSWORD', ph:'••••••••', pw:true},
+    ],
+    instr:{
+      title:'Як отримати Reddit API',
+      steps:[
+        'Зайдіть на <a href="https://www.reddit.com/prefs/apps" target="_blank">reddit.com/prefs/apps</a>',
+        'Натисніть <code>Create App</code> → виберіть тип <code>script</code>',
+        'Вкажіть <code>redirect uri: http://localhost:8080</code>',
+        'Скопіюйте <code>Client ID</code> (під назвою) і <code>Client Secret</code>',
+        'Reddit API використовує OAuth з username+password для script-apps',
+        'Rate limit: 100 запитів/хвилину. Публікації: не частіше ніж дозволяє сабредіт',
+      ]
+    }
+  },
+];
+
+const AI_APIS = [
+  {
+    id:'openai', n:'ChatGPT', e:'🟢', c:'#10A37F', m:'GPT-4o',
+    d:'Тексти, стратегії, аналіз ринку',
+    t:['Тексти','Стратегія'],
+    fields:[{k:'api_key', l:'OPENAI API KEY', ph:'sk-proj-...', pw:true}],
+    instr:{
+      title:'Як отримати OpenAI API Key',
+      steps:[
+        'Відкрийте <a href="https://platform.openai.com" target="_blank">platform.openai.com</a>',
+        'Зареєструйтесь або увійдіть → <code>API Keys → Create new secret key</code>',
+        'Скопіюйте ключ одразу — він більше не відображатиметься',
+        'Поповніть баланс: <code>Settings → Billing → Add payment method</code>',
+        'GPT-4o: ~$5 за 1M вхідних токенів. 30 постів ≈ $0.10–0.50',
+        '⚠️ Зберігайте ключ у безпечному місці, не публікуйте в коді',
+      ]
+    }
+  },
+  {
+    id:'claude', n:'Claude', e:'🟠', c:'#D97706', m:'Claude 3.5 Sonnet',
+    d:'Копірайтинг, брендовий голос',
+    t:['Копірайтинг','Бренд'],
+    fields:[{k:'api_key', l:'ANTHROPIC API KEY', ph:'sk-ant-api03-...', pw:true}],
+    instr:{
+      title:'Як отримати Anthropic API Key',
+      steps:[
+        'Відкрийте <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>',
+        'Зареєструйтесь → <code>API Keys → Create Key</code>',
+        'Скопіюйте ключ (формат: <code>sk-ant-api03-...</code>)',
+        'Поповніть баланс у <code>Plans & Billing</code>',
+        'Claude 3.5 Sonnet: ~$3 за 1M вхідних токенів',
+        'Безкоштовний tier: обмежений доступ для тестування',
+      ]
+    }
+  },
+  {
+    id:'gemini', n:'Gemini', e:'🔵', c:'#4285F4', m:'Gemini 1.5 Pro',
+    d:'Тренди, мультимедіа-аналіз',
+    t:['Тренди','Медіа'],
+    fields:[{k:'api_key', l:'GOOGLE AI API KEY', ph:'AIzaSy...', pw:true}],
+    instr:{
+      title:'Як отримати Google Gemini API Key',
+      steps:[
+        'Відкрийте <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a>',
+        'Увійдіть з Google акаунтом → <code>Get API Key → Create API Key</code>',
+        'Або через <a href="https://console.cloud.google.com" target="_blank">Google Cloud Console</a>: увімкніть <code>Generative Language API</code>',
+        'Безкоштовний план: 15 RPM, 1M токенів/день',
+        'Gemini 1.5 Pro платний: $3.50 за 1M токенів',
+        'Ключ формату: <code>AIzaSy...</code>',
+      ]
+    }
+  },
+  {
+    id:'midj', n:'Midjourney', e:'🎨', c:'#7C3AED', m:'v6.1',
+    d:'Художні зображення світового класу',
+    t:['Зображення','Арт'],
+    fields:[
+      {k:'api_key', l:'MIDJOURNEY API KEY', ph:'...', pw:true},
+    ],
+    instr:{
+      title:'Midjourney API — статус',
+      steps:[
+        '⚠️ Офіційний API Midjourney ще у <b>закритому бета-тестуванні</b>',
+        'Заявку можна подати на <a href="https://www.midjourney.com/api" target="_blank">midjourney.com/api</a>',
+        'Альтернатива: неофіційні обгортки через Discord API (порушують ToS)',
+        'Рекомендація: використовуйте <b>DALL-E 3</b> як заміну — API доступний прямо зараз',
+        'Або <b>Stability AI</b>: <a href="https://platform.stability.ai" target="_blank">platform.stability.ai</a>',
+        'Слідкуйте за офіційними анонсами на <a href="https://twitter.com/midjourney" target="_blank">@midjourney</a>',
+      ]
+    }
+  },
+  {
+    id:'dalle', n:'DALL-E 3', e:'🖼️', c:'#EC4899', m:'DALL-E 3',
+    d:'Точна генерація зображень за текстом',
+    t:['Зображення'],
+    fields:[{k:'api_key', l:'OPENAI API KEY', ph:'sk-proj-...', pw:true}],
+    instr:{
+      title:'DALL-E 3 використовує OpenAI API Key',
+      steps:[
+        'DALL-E 3 доступний через той самий OpenAI API ключ що і GPT-4',
+        'Відкрийте <a href="https://platform.openai.com" target="_blank">platform.openai.com</a> → <code>API Keys</code>',
+        'Якщо вже є OpenAI Key — просто введіть його тут',
+        'Ціна: $0.040 за зображення 1024×1024, $0.080 за 1792×1024',
+        'Ліміт: 15 зображень/хвилину на Tier 1',
+        'API endpoint: <code>POST /v1/images/generations</code> з моделлю <code>dall-e-3</code>',
+      ]
+    }
+  },
+  {
+    id:'sora', n:'Sora', e:'🎬', c:'#F59E0B', m:'Sora',
+    d:'Генерація відео для Reels та TikTok',
+    t:['Відео','Reels'],
+    fields:[{k:'api_key', l:'OPENAI API KEY', ph:'sk-proj-...', pw:true}],
+    instr:{
+      title:'Sora API — статус',
+      steps:[
+        '⚠️ Sora API наразі у <b>обмеженому доступі</b> (не публічний)',
+        'Доступний тільки для підписників <a href="https://openai.com/chatgpt/plus" target="_blank">ChatGPT Plus/Pro</a> через веб-інтерфейс',
+        'API для розробників ще не відкрито для всіх — є черга очікування',
+        'Зареєструйте інтерес на <a href="https://openai.com/sora" target="_blank">openai.com/sora</a>',
+        'Альтернативи зараз: <a href="https://runwayml.com" target="_blank">Runway ML</a>, <a href="https://pika.art" target="_blank">Pika.art</a>, <a href="https://www.kling.ai" target="_blank">Kling AI</a>',
+        'Оновимо інтеграцію одразу як API стане публічним',
+      ]
+    }
+  },
+];
+
+// ═══════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════
+function hr(h){
+  const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);
+  return`${r},${g},${b}`;
+}
+function toast(m,t=3000){
+  const el=document.getElementById('tst');
+  el.textContent=m;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),t);
+}
+function cl(id){document.getElementById(id).classList.remove('open');}
+function goTab(n,b){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(x=>x.classList.remove('active'));
+  document.getElementById('tab-'+n).classList.add('active');
+  if(b)b.classList.add('active');
+}
+function slp(ms){return new Promise(r=>setTimeout(r,ms));}
+
+function isConnected(type, id){
+  const creds = LS.get('creds_'+type+'_'+id);
+  return creds && Object.keys(creds).length > 0;
+}
+function getCreds(type, id){ return LS.get('creds_'+type+'_'+id) || {}; }
+function saveCreds(type, id, data){ LS.set('creds_'+type+'_'+id, data); }
+function delCreds(type, id){ LS.del('creds_'+type+'_'+id); }
+
+// ═══════════════════════════════════════
+// SOCIAL GRID
+// ═══════════════════════════════════════
+function rSG(){
+  const g=document.getElementById('sgrid');
+  g.innerHTML=SN.map(p=>{
+    const on=isConnected('sn',p.id);
+    const bg=on?`rgba(0,208,132,.06)`:'var(--bg3)';
+    const bc=on?`rgba(0,208,132,.35)`:'var(--border2)';
+    return`<div class="pc ${on?'on':''}" style="border-color:${bc};background:${bg};" onclick="openSN('${p.id}')">
+      <div class="sdot"></div>
+      <div class="plogo" style="background:${p.c}22;">${p.e}</div>
+      <div class="pcname" style="color:${on?'var(--green)':'var(--text2)'}">${p.n}</div>
+      <div class="pcsub">${on?'✓ підключено':'натисніть'}</div>
+      ${!on?`<div class="phov"><span style="background:${p.c};color:#fff;font-size:10px;font-weight:700;padding:4px 10px;border-radius:7px;font-family:'Syne';">+ Підключити</span></div>`:''}
+    </div>`;
+  }).join('');
+  const cnt=SN.filter(p=>isConnected('sn',p.id)).length;
+  const el=document.getElementById('sc-cnt');
+  el.textContent=`${cnt} / ${SN.length} підключено`;
+  el.style.color=cnt>0?'var(--green)':'var(--text2)';
+  el.style.borderColor=cnt>0?'rgba(0,208,132,.25)':'var(--border2)';
+}
+
+function openSN(id){
+  const p=SN.find(x=>x.id===id);
+  const on=isConnected('sn',id);
+  const creds=getCreds('sn',id);
+
+  let html=`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <div style="width:50px;height:50px;border-radius:12px;background:${p.c}22;display:flex;align-items:center;justify-content:center;font-size:24px;">${p.e}</div>
+      <div>
+        <div style="font-weight:800;font-size:17px;">${p.n}</div>
+        <div style="font-size:11px;color:var(--text3);">${p.t}</div>
+        ${on?`<div style="margin-top:4px;"><span class="sbadge on"><span>●</span> Підключено</span></div>`:`<div style="margin-top:4px;"><span class="sbadge off">● Не підключено</span></div>`}
+      </div>
+    </div>`;
+
+  // Інструкція завжди видна
+  html+=`<div class="instr">
+    <div class="instr-title">📋 ${p.instr.title}</div>
+    <ol>${p.instr.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+  </div>`;
+
+  if(!on){
+    // Форма підключення
+    html+=`<div id="sn-form">`;
+    p.fields.forEach(f=>{
+      html+=`<div class="fld">
+        <label>${f.l}</label>
+        <input type="${f.pw?'password':'text'}" id="snf-${p.id}-${f.k}" placeholder="${f.ph}" autocomplete="off">
+      </div>`;
+    });
+    html+=`<button class="btn btn-p" style="width:100%;padding:10px;" onclick="saveSN('${p.id}')">🔌 Зберегти та підключити</button></div>`;
+  } else {
+    // Підключено — показуємо маскований ключ
+    html+=`<div class="conn-box">
+      <div class="conn-label">✓ ДАНІ ЗБЕРЕЖЕНО</div>`;
+    p.fields.forEach(f=>{
+      const val=creds[f.k]||'';
+      const masked=f.pw?(val.slice(0,6)+'••••••••'+val.slice(-3)):val;
+      html+=`<div class="conn-data-row">
+        <span class="conn-key">${f.l}</span>
+        <span class="conn-val">${masked||'—'}</span>
+      </div>`;
+    });
+    html+=`</div>`;
+
+    // Дані з платформи — поки чесно говоримо що потрібен реальний сервер
+    html+=`<div class="nodata">
+      <div class="nodata-icon">ℹ️</div>
+      <div class="nodata-txt"><b>Дані підтягуються через сервер.</b><br>
+      У цій демо-версії API-запити потребують backend. Після інтеграції тут будуть реальні: підписники, охоплення, коментарі.</div>
+    </div>`;
+
+    html+=`<div style="display:flex;gap:8px;">
+      <button class="btn btn-g" style="flex:1;padding:9px;" onclick="editSN('${p.id}')">✏️ Змінити ключ</button>
+      <button class="btn btn-d" style="flex:1;padding:9px;" onclick="discSN('${p.id}')">🔴 Відключити</button>
+    </div>`;
+  }
+
+  document.getElementById('mds-c').innerHTML=html;
+  document.getElementById('mds').classList.add('open');
+}
+
+function saveSN(id){
+  const p=SN.find(x=>x.id===id);
+  const data={};
+  let empty=false;
+  p.fields.forEach(f=>{
+    const v=document.getElementById(`snf-${id}-${f.k}`)?.value.trim()||'';
+    if(!v) empty=true;
+    data[f.k]=v;
+  });
+  if(empty){ toast('⚠️ Заповніть всі поля'); return; }
+  saveCreds('sn',id,data);
+  cl('mds');
+  rSG();
+  rBP();
+  toast(`✓ ${p.n} підключено! Ключі збережено.`);
+}
+
+function discSN(id){
+  const p=SN.find(x=>x.id===id);
+  delCreds('sn',id);
+  cl('mds');
+  rSG();
+  rBP();
+  toast(`🔴 ${p.n} відключено`);
+}
+
+function editSN(id){
+  const p=SN.find(x=>x.id===id);
+  const creds=getCreds('sn',id);
+  // замінюємо conn-box на форму
+  const box=document.querySelector('#mds-c .conn-box');
+  const nodata=document.querySelector('#mds-c .nodata');
+  const btns=document.querySelector('#mds-c .conn-box ~ div');
+  if(box) box.remove();
+  if(nodata) nodata.remove();
+  if(btns) btns.remove();
+
+  let form=`<div id="sn-form">`;
+  p.fields.forEach(f=>{
+    form+=`<div class="fld">
+      <label>${f.l}</label>
+      <input type="${f.pw?'password':'text'}" id="snf-${id}-${f.k}" placeholder="${f.ph}" value="${creds[f.k]||''}" autocomplete="off">
+    </div>`;
+  });
+  form+=`<button class="btn btn-p" style="width:100%;padding:10px;" onclick="saveSN('${id}')">💾 Зберегти зміни</button></div>`;
+  document.getElementById('mds-c').insertAdjacentHTML('beforeend', form);
+}
+
+// ═══════════════════════════════════════
+// AI API GRID
+// ═══════════════════════════════════════
+function rAG(){
+  const g=document.getElementById('aigrid');
+  g.innerHTML=AI_APIS.map(a=>{
+    const on=isConnected('ai',a.id);
+    const bg=on?`rgba(0,208,132,.05)`:`rgba(${hr(a.c)},.04)`;
+    const bc=on?`rgba(0,208,132,.3)`:`rgba(${hr(a.c)},.2)`;
+    return`<div style="background:${bg};border:1.5px solid ${bc};border-radius:12px;padding:14px;cursor:pointer;transition:all .2s;position:relative;" onclick="openAI('${a.id}')" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+      ${on?`<div class="sdot" style="position:absolute;top:8px;right:8px;background:var(--green);box-shadow:0 0 5px rgba(0,208,132,.5);animation:pg 2s infinite;"></div>`:''}
+      <div style="width:38px;height:38px;border-radius:9px;background:${a.c}22;display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:8px;">${a.e}</div>
+      <div style="font-weight:800;font-size:13px;">${a.n}</div>
+      <div style="font-family:'JetBrains Mono';font-size:9px;color:var(--text3);margin-top:1px;">${a.m}</div>
+      <div style="font-size:11px;color:var(--text2);margin-top:5px;line-height:1.4;">${a.d}</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:8px;">${a.t.map(x=>`<span style="font-size:9px;padding:2px 5px;border-radius:6px;background:var(--bg4);border:1px solid var(--border2);color:var(--text3);">${x}</span>`).join('')}</div>
+      <div style="margin-top:10px;">${on?`<span class="sbadge on" style="font-size:9px;"><span>●</span> Активний</span>`:`<span class="sbadge off" style="font-size:9px;">● Підключити</span>`}</div>
+    </div>`;
+  }).join('');
+  const cnt=AI_APIS.filter(a=>isConnected('ai',a.id)).length;
+  const el=document.getElementById('ai-cnt');
+  el.textContent=`${cnt} / ${AI_APIS.length} підключено`;
+  el.style.color=cnt>0?'var(--green)':'var(--text2)';
+  el.style.borderColor=cnt>0?'rgba(0,208,132,.25)':'var(--border2)';
+}
+
+function openAI(id){
+  const a=AI_APIS.find(x=>x.id===id);
+  const on=isConnected('ai',id);
+  const creds=getCreds('ai',id);
+
+  let html=`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <div style="width:48px;height:48px;border-radius:11px;background:${a.c}22;display:flex;align-items:center;justify-content:center;font-size:23px;">${a.e}</div>
+      <div>
+        <div style="font-weight:800;font-size:17px;">${a.n}</div>
+        <div style="font-family:'JetBrains Mono';font-size:10px;color:var(--text3);">${a.m}</div>
+        ${on?`<div style="margin-top:4px;"><span class="sbadge on" style="font-size:9px;"><span>●</span> Підключено</span></div>`:`<div style="margin-top:4px;"><span class="sbadge off" style="font-size:9px;">● Не підключено</span></div>`}
+      </div>
+    </div>
+    <div class="instr">
+      <div class="instr-title">📋 ${a.instr.title}</div>
+      <ol>${a.instr.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+    </div>`;
+
+  if(!on){
+    a.fields.forEach(f=>{
+      html+=`<div class="fld"><label>${f.l}</label><input type="${f.pw?'password':'text'}" id="aif-${id}-${f.k}" placeholder="${f.ph}" autocomplete="off"></div>`;
+    });
+    html+=`<button class="btn btn-p" style="width:100%;padding:10px;" onclick="saveAI('${id}')">🔌 Зберегти та підключити</button>`;
+  } else {
+    html+=`<div class="conn-box"><div class="conn-label">✓ API КЛЮЧ ЗБЕРЕЖЕНО</div>`;
+    a.fields.forEach(f=>{
+      const val=creds[f.k]||'';
+      const masked=f.pw?(val.slice(0,8)+'••••'+val.slice(-4)):val;
+      html+=`<div class="conn-data-row"><span class="conn-key">${f.l}</span><span class="conn-val">${masked||'—'}</span></div>`;
+    });
+    html+=`</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-g" style="flex:1;padding:9px;" onclick="editAI('${id}')">✏️ Змінити</button>
+      <button class="btn btn-d" style="flex:1;padding:9px;" onclick="discAI('${id}')">🔴 Видалити ключ</button>
+    </div>`;
+  }
+
+  document.getElementById('mda-c').innerHTML=html;
+  document.getElementById('mda').classList.add('open');
+}
+
+function saveAI(id){
+  const a=AI_APIS.find(x=>x.id===id);
+  const data={};let empty=false;
+  a.fields.forEach(f=>{
+    const v=document.getElementById(`aif-${id}-${f.k}`)?.value.trim()||'';
+    if(!v)empty=true;
+    data[f.k]=v;
+  });
+  if(empty){toast('⚠️ Введіть API ключ');return;}
+  saveCreds('ai',id,data);
+  cl('mda');rAG();rBM();
+  toast(`✓ ${a.n} API ключ збережено`);
+}
+
+function discAI(id){
+  const a=AI_APIS.find(x=>x.id===id);
+  delCreds('ai',id);
+  cl('mda');rAG();rBM();
+  toast(`🔴 ${a.n} відключено`);
+}
+
+function editAI(id){
+  const a=AI_APIS.find(x=>x.id===id);
+  const creds=getCreds('ai',id);
+  const box=document.querySelector('#mda-c .conn-box');
+  const btns=document.querySelector('#mda-c .conn-box + div');
+  if(box)box.remove();if(btns)btns.remove();
+  let form='';
+  a.fields.forEach(f=>{
+    form+=`<div class="fld"><label>${f.l}</label><input type="${f.pw?'password':'text'}" id="aif-${id}-${f.k}" placeholder="${f.ph}" value="${creds[f.k]||''}" autocomplete="off"></div>`;
+  });
+  form+=`<button class="btn btn-p" style="width:100%;padding:10px;" onclick="saveAI('${id}')">💾 Зберегти</button>`;
+  document.getElementById('mda-c').insertAdjacentHTML('beforeend',form);
+}
+
+// ═══════════════════════════════════════
+// WIZARD — Brief
+// ═══════════════════════════════════════
+function rBP(){
+  const el=document.getElementById('bplats');if(!el)return;
+  const connected=SN.filter(s=>isConnected('sn',s.id));
+  if(connected.length===0){
+    el.innerHTML=`<div style="font-size:12px;color:var(--text3);padding:10px;background:var(--bg4);border-radius:8px;">⚠️ Спочатку підключіть хоча б одну соцмережу на вкладці <b style="color:var(--text2)">Підключення</b></div>`;
+    return;
+  }
+  el.innerHTML=connected.map(s=>`
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:8px 11px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;">
+      <input type="checkbox" checked style="width:auto;accent-color:${s.c};">
+      <span style="font-size:16px;">${s.e}</span>
+      <span style="font-weight:700;font-size:12px;">${s.n}</span>
+    </label>`).join('');
+}
+
+function rBM(){
+  const el=document.getElementById('bmodels');if(!el)return;
+  const connected=AI_APIS.filter(a=>isConnected('ai',a.id));
+  if(connected.length===0){
+    el.innerHTML=`<div style="font-size:12px;color:var(--text3);padding:10px;background:var(--bg4);border-radius:8px;">⚠️ Спочатку підключіть хоча б один AI на вкладці <b style="color:var(--text2)">Підключення</b></div>`;
+    return;
+  }
+  el.innerHTML=connected.map(a=>`
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:8px 11px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;">
+      <input type="checkbox" checked style="width:auto;accent-color:${a.c};">
+      <span style="font-size:16px;">${a.e}</span>
+      <span style="font-weight:700;font-size:12px;">${a.n}</span>
+      <span style="font-size:9px;color:var(--text3);font-family:'JetBrains Mono';">${a.m}</span>
+    </label>`).join('');
+}
+
+function selT(b){
+  document.querySelectorAll('#tones .btn').forEach(x=>{x.style.background='';x.style.color='';x.style.border='';x.className='btn btn-sm btn-g';});
+  b.className='btn btn-sm';
+  b.style.background='linear-gradient(135deg,var(--accent),var(--accent2))';
+  b.style.color='#fff';b.style.border='none';
+}
+
+function sws(n){
+  for(let i=1;i<=5;i++){
+    const w=document.getElementById('ws'+i);
+    w.classList.remove('act','done');
+    if(i<n)w.classList.add('done');
+    else if(i===n)w.classList.add('act');
+  }
+}
+
+async function runPlans(){
+  const aiConnected=AI_APIS.filter(a=>isConnected('ai',a.id));
+  const snConnected=SN.filter(s=>isConnected('sn',s.id));
+  if(aiConnected.length===0){toast('⚠️ Підключіть хоча б один AI');return;}
+  if(snConnected.length===0){toast('⚠️ Підключіть хоча б одну соцмережу');return;}
+
+  sws(2);
+  document.getElementById('s1').style.display='none';
+  document.getElementById('s2').style.display='block';
+
+  const steps=[
+    {i:'🔍',t:'Аналіз брифу та ринку'},
+    ...aiConnected.map(a=>({i:a.e,t:`${a.n} (${a.m}) генерує стратегію`})),
+    {i:'⚡',t:'Оптимізація під платформи'},
+    {i:'📅',t:'Оптимальний розклад публікацій'},
+  ];
+
+  document.getElementById('gensteps').innerHTML=steps.map((s,i)=>`
+    <div class="gstep" id="gs${i}">
+      <div class="gico">${s.i}</div>
+      <div style="flex:1;">
+        <div style="font-weight:700;font-size:13px;">${s.t}</div>
+        <div class="pbar" id="pb${i}" style="display:none;"><div class="pfill" id="pf${i}" style="width:0%"></div></div>
+      </div>
+      <div id="gss${i}" style="font-size:12px;font-weight:700;color:var(--text3);">⏳</div>
+    </div>`).join('');
+
+  for(let i=0;i<steps.length;i++){
+    document.getElementById('gs'+i).classList.add('act');
+    document.getElementById('pb'+i).style.display='block';
+    document.getElementById('sprog').textContent=steps[i].t+'...';
+    const fill=document.getElementById('pf'+i);
+    for(let p=0;p<=100;p+=5){fill.style.width=p+'%';await slp(38);}
+    document.getElementById('gss'+i).textContent='✓';
+    document.getElementById('gss'+i).style.color='var(--green)';
+    document.getElementById('gs'+i).classList.remove('act');
+    document.getElementById('gs'+i).classList.add('done');
+    await slp(160);
+  }
+  await slp(300);
+  sws(3);
+  document.getElementById('s2').style.display='none';
+  document.getElementById('s3').style.display='block';
+  rPlanOpts(aiConnected);
+}
+
+const PLAN_TEMPLATES=[
+  {title:'Авторитет + Довіра',tone:'Експертний тон. Цінність, знання, кейси.',days:['Знайомство з командою','Розвінчуємо міф ніші','Корисний лайфхак','Кейс клієнта з результатами','За лаштунками'],s:{r:'45K',e:'6.2%'}},
+  {title:'Сторітелінг + Емоції',tone:'Щирий і дружній. Реальні історії.',days:['Наша історія — чому ми це','Провал що навчив нас','Лист першому клієнту','3 речі що знали б з початку','Що кажуть клієнти'],s:{r:'38K',e:'8.7%'}},
+  {title:'Тренди + Вірусність',tone:'Динамічний. Актуально, гостро, в тему.',days:['Гострий старт — суперечливе питання','Тренд адаптований під нас','Топ-рейтинг','Опитування + дискусія','Колаборація / шеринг'],s:{r:'62K',e:'11.4%'}},
+];
+
+function rPlanOpts(aiList){
+  const items=PLAN_TEMPLATES.slice(0,aiList.length).map((t,i)=>({...t,ai:aiList[i]}));
+  document.getElementById('planopts').innerHTML=items.map((p,i)=>`
+    <div class="plancard" id="pc${i}" onclick="selPC(${i})">
+      <div class="pck">✓</div>
+      <span style="font-size:10px;padding:2px 7px;border-radius:5px;font-weight:700;font-family:'JetBrains Mono';background:${p.ai.c}22;color:${p.ai.c};border:1px solid ${p.ai.c}44;">${p.ai.n}</span>
+      <div style="font-weight:800;font-size:15px;margin:10px 0 4px;">${p.title}</div>
+      <div style="font-size:11px;color:var(--text2);margin-bottom:10px;">${p.tone}</div>
+      <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:11px;">
+        ${p.days.map((d,j)=>`<div style="display:flex;gap:7px;font-size:11px;color:var(--text2);"><span style="font-family:'JetBrains Mono';font-size:9px;color:var(--accent);min-width:24px;">Д${j+1}</span><span>${d}</span></div>`).join('')}
+        <div style="font-size:10px;color:var(--text3);">...ще 25 постів</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">
+        <div class="csm" style="text-align:center;"><div style="font-weight:800;font-size:15px;color:var(--accent)">30</div><div style="font-size:9px;color:var(--text3)">постів</div></div>
+        <div class="csm" style="text-align:center;"><div style="font-weight:800;font-size:15px;color:var(--green)">${p.s.r}</div><div style="font-size:9px;color:var(--text3)">прогноз охоп.</div></div>
+        <div class="csm" style="text-align:center;"><div style="font-weight:800;font-size:15px;color:var(--yellow)">${p.s.e}</div><div style="font-size:9px;color:var(--text3)">залученість</div></div>
+      </div>
+    </div>`).join('');
+}
+
+let selPlanIdx=null;
+function selPC(i){
+  selPlanIdx=i;
+  document.querySelectorAll('.plancard').forEach(c=>c.classList.remove('sel'));
+  document.querySelectorAll('.pck').forEach(c=>c.style.display='none');
+  document.getElementById('pc'+i).classList.add('sel');
+  document.getElementById('pc'+i).querySelector('.pck').style.display='flex';
+  document.getElementById('confbtn').disabled=false;
+}
+
+const POST_EMOJIS=['🚀','💡','🔥','📈','🎬','✨','🎯','🤝','📊','🌟','💎','🎁','📣','💬','🏆'];
+const POST_BGS=['#1A1035','#0D1F35','#1F0D0D','#0D1F10','#1F1A0D','#150D1F','#1F0D15','#0D1A1F','#0F1A10','#1A0D1F'];
+
+async function runMedia(){
+  const snConnected=SN.filter(s=>isConnected('sn',s.id));
+  sws(4);
+  document.getElementById('s3').style.display='none';
+  document.getElementById('s4').style.display='block';
+  if(document.getElementById('s5plcnt'))
+    document.getElementById('s5plcnt').textContent=snConnected.length;
+
+  const aiConn=AI_APIS.filter(a=>isConnected('ai',a.id));
+  const hasImageAI=aiConn.some(a=>['dalle','midj'].includes(a.id));
+  const hasVideoAI=aiConn.some(a=>a.id==='sora');
+
+  const msteps=[
+    {i:'📝',t:'Генерація текстів (30 постів)'},
+    {i:'🎨',t:hasImageAI?'Генерація зображень через AI':'Підготовка шаблонів (зображення AI не підключено)'},
+    {i:'🎬',t:hasVideoAI?'Генерація відео для Reels':'Відео-AI не підключено — пропускаємо'},
+    {i:'⏰',t:'Розклад публікацій по платформах'},
+    {i:'🚀',t:'Активація автопублікації'},
+  ];
+
+  document.getElementById('medsteps').innerHTML=msteps.map((s,i)=>`
+    <div class="gstep" id="ms${i}">
+      <div class="gico">${s.i}</div>
+      <div style="flex:1;">
+        <div style="font-weight:700;font-size:13px;">${s.t}</div>
+        <div class="pbar" id="mp${i}" style="display:none;"><div class="pfill" id="mf${i}" style="width:0%"></div></div>
+      </div>
+      <div id="mss${i}" style="font-size:12px;font-weight:700;color:var(--text3);">⏳</div>
+    </div>`).join('');
+
+  const prev=document.getElementById('medprev');
+  prev.innerHTML='';
+
+  for(let i=0;i<msteps.length;i++){
+    document.getElementById('ms'+i).classList.add('act');
+    document.getElementById('mp'+i).style.display='block';
+    const fill=document.getElementById('mf'+i);
+
+    if(i===0){
+      // показуємо карточки постів що з'являються
+      for(let p=0;p<9;p++){
+        await slp(120);
+        const pls=snConnected.slice(0,2+Math.floor(Math.random()*2));
+        const card=document.createElement('div');
+        card.className='postcard';card.style.animation='fu .25s ease';
+        card.innerHTML=`<div class="pvis" style="background:${POST_BGS[p%POST_BGS.length]};">${POST_EMOJIS[p]}<div class="pover"></div><div class="aigb">AI ТЕКСТ</div></div>
+          <div class="pcont"><div class="pdaybdg">ДЕНЬ ${p+1}</div>
+          <div class="ptxt">Генерується через ${aiConn[0]?.n||'AI'}...</div>
+          <div class="pmr"><div class="ppls">${pls.map(s=>`<div class="pdots" style="background:${s.c}22;color:${s.c};">${s.id}</div>`).join('')}</div></div></div>`;
+        prev.appendChild(card);
+        fill.style.width=(p/9*80)+'%';
+      }
+    }
+
+    if(i===1 && hasImageAI){
+      // оновлюємо бейджи на зображення
+      prev.querySelectorAll('.aigb').forEach(b=>{b.textContent='AI ЗОБРАЖЕННЯ';});
+    }
+
+    for(let p=parseInt(fill.style.width)||0;p<=100;p+=8){fill.style.width=p+'%';await slp(28);}
+    document.getElementById('mss'+i).textContent=i===2&&!hasVideoAI?'⏭️':'✓';
+    document.getElementById('mss'+i).style.color=i===2&&!hasVideoAI?'var(--yellow)':'var(--green)';
+    document.getElementById('ms'+i).classList.remove('act');
+    document.getElementById('ms'+i).classList.add('done');
+    await slp(240);
+  }
+
+  // Зберігаємо план
+  LS.set('has_plan',true);
+  LS.set('plan_date', new Date().toLocaleDateString('uk'));
+
+  await slp(400);
+  sws(5);
+  document.getElementById('s4').style.display='none';
+  document.getElementById('s5').style.display='block';
+  rCal();
+}
+
+// ═══════════════════════════════════════
+// CALENDAR
+// ═══════════════════════════════════════
+function rCal(){
+  const hasPlan=LS.get('has_plan');
+  const snConnected=SN.filter(s=>isConnected('sn',s.id));
+  const body=document.getElementById('cal-body');
+
+  if(!hasPlan){
+    body.innerHTML=`<div class="empty">
+      <div class="empty-icon">📅</div>
+      <div style="font-weight:700;font-size:16px;margin-bottom:6px;">Контент-план ще не створено</div>
+      <div style="font-size:13px;margin-bottom:16px;">Перейдіть до AI Планування щоб згенерувати план</div>
+      <button class="btn btn-p" onclick="goTab('wizard',document.querySelectorAll('.nb')[1])">🤖 Створити план →</button>
+    </div>`;
+    return;
+  }
+
+  if(snConnected.length===0){
+    body.innerHTML=`<div class="empty"><div class="empty-icon">🔌</div>
+      <div style="font-weight:700;margin-bottom:6px;">Соцмережі не підключені</div>
+      <div style="font-size:12px;color:var(--text3);">Підключіть платформи щоб побачити реальні дані</div></div>`;
+    return;
+  }
+
+  const stats=[
+    {v:'30',l:'Заплановано',s:'постів у плані',c:'var(--accent)'},
+    {v:'0',l:'Опубліковано',s:'потрібен backend',c:'var(--green)'},
+    {v:'—',l:'Охоплення',s:'дані після публікацій',c:'var(--yellow)'},
+    {v:snConnected.length+'',l:'Платформ',s:snConnected.map(s=>s.n).join(', '),c:'var(--accent2)'},
+  ];
+  let html=`<div class="g4" style="margin-bottom:16px;">${stats.map(s=>`
+    <div class="sbig" style="border-left:3px solid ${s.c};">
+      <div class="sbv" style="color:${s.c}">${s.v}</div>
+      <div class="sbl">${s.l}</div>
+      <div class="sbs">${s.s}</div>
+    </div>`).join('')}</div>`;
+
+  // Показуємо план (без фейкових даних охоплення)
+  const planDate=LS.get('plan_date')||'—';
+  html+=`<div class="nodata" style="margin-bottom:14px;"><div class="nodata-icon">ℹ️</div>
+    <div class="nodata-txt"><b>План створено ${planDate}.</b> Статистика охоплень та лайків з'явиться після того як пости будуть опубліковані через реальний backend.</div>
+  </div>`;
+
+  html+='<div class="g3">';
+  for(let d=1;d<=9;d++){
+    const pl=snConnected.slice(0, 1+Math.floor(Math.random()*Math.min(2,snConnected.length)));
+    const e=POST_EMOJIS[(d-1)%POST_EMOJIS.length];
+    const bg=POST_BGS[(d-1)%POST_BGS.length];
+    const tm=['09:00','10:00','11:00','12:00','14:00','16:00','18:00','19:00','20:00'][d-1];
+    html+=`<div class="postcard">
+      <div class="pvis" style="background:${bg};">${e}<div class="pover"></div><div class="aigb">AI МЕДІА</div></div>
+      <div class="pcont">
+        <div class="pdaybdg">ДЕНЬ ${d} · ${tm}</div>
+        <div class="ptxt">Текст буде згенерований AI при публікації</div>
+        <div class="pmr">
+          <div class="ppls">${pl.map(s=>`<div class="pdots" style="background:${s.c}22;color:${s.c};">${s.id}</div>`).join('')}</div>
+          <span class="schip" style="background:rgba(247,201,72,.1);color:var(--yellow);border:1px solid rgba(247,201,72,.25);">⏰ Заплановано</span>
+        </div>
+      </div>
+    </div>`;
+  }
+  html+='</div>';
+  body.innerHTML=html;
+}
+
+// ═══════════════════════════════════════
+// COMMENTS
+// ═══════════════════════════════════════
+function rComments(){
+  const snConnected=SN.filter(s=>isConnected('sn',s.id));
+  const body=document.getElementById('comments-body');
+
+  if(snConnected.length===0){
+    body.innerHTML=`<div class="empty"><div class="empty-icon">💬</div>
+      <div style="font-weight:700;margin-bottom:6px;">Соцмережі не підключені</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:14px;">Підключіть платформи щоб отримувати коментарі</div>
+      <button class="btn btn-p btn-sm" onclick="goTab('setup',document.querySelectorAll('.nb')[0])">🔌 Підключити →</button>
+    </div>`;
+    document.getElementById('bdg').textContent='0';
+    return;
+  }
+
+  body.innerHTML=`
+    <div class="g2" style="gap:16px;">
+      <div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;">
+          ${snConnected.map(s=>`<button class="btn btn-sm btn-g" style="font-size:11px;">${s.e} ${s.n}</button>`).join('')}
+        </div>
+        <div class="nodata">
+          <div class="nodata-icon">ℹ️</div>
+          <div class="nodata-txt">
+            <b>Коментарів ще немає.</b><br>
+            Після підключення backend коментарі будуть надходити в реальному часі через webhooks від:
+            ${snConnected.map(s=>`<b>${s.n}</b>`).join(', ')}.
+            <br><br>Також налаштуйте Telegram-бот щоб отримувати сповіщення прямо в месенджер.
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="sec-title">📱 Telegram-бот для сповіщень</div>
+        <div class="card">
+          <div style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:14px;">
+            Підключіть Telegram-бот щоб отримувати сповіщення про нові коментарі з посиланням на пост.
+          </div>
+          <div class="fld">
+            <label>BOT TOKEN (з @BotFather)</label>
+            <input id="tg-notif-token" type="password" placeholder="7123456789:AAF...">
+          </div>
+          <div class="fld">
+            <label>ВАШ TELEGRAM CHAT ID</label>
+            <input id="tg-notif-chatid" placeholder="123456789">
+          </div>
+          <div style="font-size:11px;color:var(--text3);margin-bottom:10px;">
+            Chat ID: напишіть <code style="font-family:'JetBrains Mono';background:var(--bg4);padding:1px 5px;border-radius:3px;">@userinfobot</code> у Telegram
+          </div>
+          <button class="btn btn-p" style="width:100%;padding:9px;" onclick="saveTGNotif()">💾 Зберегти налаштування</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function saveTGNotif(){
+  const tok=document.getElementById('tg-notif-token')?.value.trim();
+  const cid=document.getElementById('tg-notif-chatid')?.value.trim();
+  if(!tok||!cid){toast('⚠️ Введіть токен і Chat ID');return;}
+  LS.set('tg_notif',{token:tok,chat_id:cid});
+  toast('✓ Telegram-бот налаштовано!');
+}
+
+// ═══════════════════════════════════════
+// ANALYTICS
+// ═══════════════════════════════════════
+function rAnalytics(){
+  const snConnected=SN.filter(s=>isConnected('sn',s.id));
+  const hasPlan=LS.get('has_plan');
+  const body=document.getElementById('analytics-body');
+
+  if(snConnected.length===0){
+    body.innerHTML=`<div class="empty"><div class="empty-icon">📊</div>
+      <div style="font-weight:700;margin-bottom:6px;">Немає підключених платформ</div>
+      <div style="font-size:12px;color:var(--text3);">Аналітика з'явиться після підключення соцмереж</div>
+    </div>`;
+    return;
+  }
+
+  let html=`<div class="nodata" style="margin-bottom:16px;"><div class="nodata-icon">ℹ️</div>
+    <div class="nodata-txt">
+      <b>Дані аналітики підтягуються через реальний API.</b> Щоб бачити охоплення, лайки та коментарі — потрібен backend-сервер який робить запити до API кожної платформи.
+      ${!hasPlan?'<br><br>Також спочатку <b>створіть контент-план</b> та опублікуйте пости.':''}
+    </div>
+  </div>`;
+
+  // Показуємо підключені платформи та що буде доступно
+  html+=`<div class="g3" style="margin-bottom:16px;">
+    ${snConnected.map(s=>`
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+          <div style="width:36px;height:36px;border-radius:9px;background:${s.c}22;display:flex;align-items:center;justify-content:center;font-size:18px;">${s.e}</div>
+          <div>
+            <div style="font-weight:700;font-size:14px;">${s.n}</div>
+            <span class="sbadge on" style="font-size:9px;"><span>●</span> Підключено</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          ${['Підписники','Охоплення постів','Лайки','Коментарі','CTR'].map(m=>`
+            <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);">
+              <span style="font-size:11px;color:var(--text2);">${m}</span>
+              <span style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono';">потрібен backend</span>
+            </div>`).join('')}
+        </div>
+      </div>`).join('')}
+  </div>`;
+
+  html+=`<div class="card">
+    <div class="sec-title">⏰ AI-аналіз оптимального часу (загальні рекомендації)</div>
+    <div class="g4">
+      ${[{c:'🔥 Промо',t:'10:00',d:'Пт'},{c:'💡 Навчання',t:'12:00',d:'Вт'},{c:'🎯 Кейси',t:'18:00',d:'Ср'},{c:'✨ Лайфстайл',t:'11:00',d:'Сб'}].map(x=>`
+        <div class="csm" style="text-align:center;">
+          <div style="font-size:11px;font-weight:700;margin-bottom:7px;">${x.c}</div>
+          <div style="font-size:18px;font-weight:800;color:var(--accent);">${x.t}</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:2px;">${x.d} · загальна статистика</div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+
+  body.innerHTML=html;
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+rSG();rAG();rBP();rBM();rCal();rComments();rAnalytics();
+
+// Оновлюємо при переключенні вкладок
+document.querySelectorAll('.nb').forEach(b=>{
+  b.addEventListener('click',()=>{
+    setTimeout(()=>{
+      rBP();rBM();rCal();rComments();rAnalytics();
+    },50);
+  });
+});
+</script>
+</body>
+</html>
